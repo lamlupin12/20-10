@@ -234,6 +234,8 @@ gltfLoader.load("https://assets.codepen.io/262181/carnival.glb", (gltf) => {
     } else if (child.name == "wheel") {
       child.material = wheelMaterial;
       wheel = child;
+      // Set initial rotation to avoid triggering result
+      wheel.rotation.z = 0;
       ready = true;
     } else if (child.name == "shadow") {
       child.material = shadowMaterial;
@@ -243,6 +245,8 @@ gltfLoader.load("https://assets.codepen.io/262181/carnival.glb", (gltf) => {
     } else if (child.name == "result_panel") {
       child.material = bakedMaterial;
       initResultAnimation(child, gltf);
+      // Ẩn panel kết quả 3D ban đầu — chỉ hiện khi quay xong
+      child.visible = false;
     } else if (child.name.includes("num")) {
       numArr.push(child);
       child.material = bakedMaterial;
@@ -291,7 +295,58 @@ let showNumber = (answer) => {
     n.visible = false;
   });
   itm.visible = true;
+  // show modal with result
+  // showResultModal(answer);
+  // NOTE: không gọi showResultModal ở đây để tránh hiển thị modal trước khi quay thực sự kết thúc.
 };
+
+// Prize list (số 1..10) — sửa theo nội dung quà của bạn
+const PRIZES = [
+  "Hoa hồng sáp thơm 🌹",
+  "Quay lại đê , lỗi đó 😅",
+  "Gấu bông mini dễ thương 🧸",
+  "Son môi mini 💄",
+  "Gương nhỏ bỏ túi 💕",
+  "Kẹp tóc xinh xắn 🎀",
+  "Bình nước cute 🧃",
+  "Sổ tay dễ thương 📔",
+  "Khung ảnh mini ✨",
+  "Phần quà bí ẩn 💌"
+];
+
+let showResultModal = (answer) => {
+  const modal = document.getElementById("result-modal");
+  const numEl = document.getElementById("result-number");
+  const listEl = document.getElementById("prize-list");
+  if (!modal || !numEl || !listEl) return;
+
+  // cập nhật số
+  numEl.textContent = answer;
+
+  // build danh sách, đánh dấu phần phù hợp
+  listEl.innerHTML = "";
+  PRIZES.forEach((p, idx) => {
+    const li = document.createElement("li");
+    li.className = idx + 1 === answer ? "active" : "";
+    li.innerHTML = `<span class="prize-name">${p}</span><span class="prize-number">${idx + 1}</span>`;
+    listEl.appendChild(li);
+  });
+
+  // show modal
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden", "false");
+
+  // close handler
+  const closeBtn = modal.querySelector(".result-close");
+  const closeModal = () => {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+  };
+  closeBtn?.addEventListener("click", closeModal, { once: true });
+  // also close on overlay click
+  modal.querySelector(".result-overlay")?.addEventListener("click", closeModal, { once: true });
+};
+
 let easeOutCubic = (t, b, c, d) => {
   t /= d;
   t--;
@@ -328,10 +383,41 @@ const tick = () => {
           //
         }
       } else {
-        let rad = (wheel.rotation.z * (180 / Math.PI)) % 360;
-        let answer = Math.floor(1 + rad / 36); 
+        // Chuẩn hoá góc sang [0,360)
+        const deg = ((wheel.rotation.z * (180 / Math.PI)) % 360 + 360) % 360;
+        // số phần bằng số phần tử trong numArr
+        const segments = numArr.length || 10;
+        const segSize = 360 / segments;
+
+        // Nếu mapping đảo hướng, đổi thành true. Nếu cần dịch tâm phân đoạn (deg), chỉnh offsetDeg (độ).
+        const invertMapping = false;
+        const offsetDeg = 0; // thử 0..segSize để hiệu chỉnh nếu lệch nửa ô
+
+        // Tìm phân đoạn có tâm gần góc hiện tại nhất
+        let bestIdx = 0;
+        let bestDiff = 1e9;
+        for (let i = 0; i < segments; i++) {
+          const center = (i * segSize + segSize / 2 + offsetDeg) % 360;
+          let diff = Math.abs(deg - center);
+          if (diff > 180) diff = 360 - diff; // lấy khoảng cách góc nhỏ nhất
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        // Chuyển thành số (1..segments)
+        let answer = invertMapping ? segments - bestIdx : bestIdx + 1;
+        // bảo đảm trong khoảng hợp lệ
+        if (answer < 1) answer = 1;
+        if (answer > segments) answer = segments;
+
         if (mouse.isSpinning == true) {
+          hasSpun = true; // Set the flag when spin completes
           showNumber(answer);
+          // Only show modal if the wheel has actually been spun
+          if (hasSpun) {
+            showResultModal(answer);
+          }
           mouse.isSpinning = false;
           animAction.paused = false;
           revealAnim.isAnimating = true;
@@ -388,8 +474,19 @@ const tick = () => {
   renderer.render(scene, camera);
   window.requestAnimationFrame(tick);
 };
+//
+// đảm bảo modal DOM ẩn lúc bắt đầu
+const _initialModal = document.getElementById("result-modal");
+if (_initialModal) {
+  _initialModal.classList.remove("show");
+  _initialModal.setAttribute("aria-hidden", "true");
+}
+
 init();
 tick();
 window.camera = camera;
 window.controls = controls;
 window.anim = anim;
+
+// Add this near the top with other variables
+let hasSpun = false;

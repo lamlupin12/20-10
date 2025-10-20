@@ -84,3 +84,28 @@ button {
 button:active {
   animation: bounceClick 0.4s ease;
 }
+
+/* Result modal */
+.result-modal { display: none; position: fixed; inset: 0; z-index: 9999; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+.result-modal.show { display: block; }
+.result-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+.result-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; color: #111; border-radius: 12px; max-width: 420px; width: calc(100% - 40px); padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+.result-close { position: absolute; right: 10px; top: 8px; background: transparent; border: none; font-size: 28px; line-height: 1; cursor: pointer; color: #666; }
+.result-title { margin: 6px 0 4px; font-size: 20px; text-align: center; }
+.result-subtitle { margin: 0 0 12px; text-align: center; font-weight: 600; }
+.result-subtitle #result-number { color: #d83b3b; font-size: 20px; }
+.result-list-wrap { max-height: 40vh; overflow: auto; padding-top: 4px; }
+.result-list-title { margin: 0 0 8px; font-weight: 600; }
+.prize-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.prize-list li { padding: 10px 12px; border-radius: 8px; background: #f6f6f6; display:flex; justify-content: space-between; align-items:center; }
+.prize-list li.active { background: linear-gradient(90deg,#ffe9e9,#fff5f5); border: 1px solid #ffd6d6; box-shadow: 0 4px 10px rgba(216,59,59,0.08); }
+.prize-name { font-size: 14px; }
+.prize-number { font-weight:700; color:#d83b3b; padding-left:12px; }
+
+/* responsive adjustments */
+@media (max-width: 480px) {
+  .result-panel { padding: 14px; border-radius: 10px; }
+  .result-title { font-size: 18px; }
+  .result-subtitle { font-size: 15px; }
+  .prize-name { font-size: 13px; }
+}

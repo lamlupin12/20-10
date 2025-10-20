@@ -13,6 +13,23 @@
         <button id="enter" onclick="start()">click to start</button>
       </div>
     </div>
+
+    <!-- Result modal -->
+    <div id="result-modal" class="result-modal" aria-hidden="true">
+      <div class="result-overlay"></div>
+      <div class="result-panel" role="dialog" aria-modal="true">
+        <button class="result-close" aria-label="Đóng">&times;</button>
+        <h2 class="result-title">Chúc mừng!</h2>
+        <p class="result-subtitle">Bạn quay được phần quà số <span id="result-number">1</span></p>
+        <div class="result-list-wrap">
+          <p class="result-list-title">Danh sách phần quà:</p>
+          <ul id="prize-list" class="prize-list">
+            <!-- JS sẽ chèn danh sách ở đây -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <audio id="bg-music" src="./style/Disfigure - Blank.mp3" preload="auto" loop></audio>
     <canvas class="webgl"></canvas>
     <script type="module" src="./style/module.js"></script>
